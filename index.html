@@ -198,7 +198,7 @@
   }
   .orderbar[hidden] { display: none; }
   .orderbar .row { max-width: 46rem; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-  .orderbar .count { font-weight: 600; }
+  .orderbar .count { font-weight: 600; white-space: nowrap; }
   .orderbar .status { margin: 0.25rem auto 0; max-width: 46rem; font-size: 0.9rem; color: var(--muted); min-height: 1.2em; }
 
   @media (min-width: 40rem) {
@@ -275,7 +275,7 @@
    ------------------------------------------------------------------ */
 const CONFIG = {
   // WhatsApp number with country code, digits only. Example: "919876543210"
-  whatsapp: "",
+  whatsapp: "918178636604",
   // 14-digit FSSAI registration number. Shown in the footer when filled in.
   fssai: "",
   // Your listing links. Shown in the footer when filled in.
@@ -286,31 +286,31 @@ const CONFIG = {
 // price: a number in rupees, or leave as null to hide the price.
 const MENU = [
   { group: "Mains", items: [
-    { bn: "কষা মাংস",       en: "Kosha mangsho",     veg: false, price: null, desc: "Mutton cooked slowly in a thick, dark onion and mustard-oil masala." },
-    { bn: "মাছের ঝোল",      en: "Macher jhol",       veg: false, price: null, desc: "Fish in a light turmeric and cumin gravy, the everyday Bengali way." },
-    { bn: "ডিমের ডালনা",    en: "Dimer dalna",       veg: false, price: null, desc: "Eggs and potato in a spiced onion and tomato gravy." },
-    { bn: "চিংড়ি মালাইকারি", en: "Chingri malaikari", veg: false, price: null, desc: "Prawns in a mild coconut milk gravy." }
+    { bn: "কষা মাংস",       en: "Kosha mangsho",     veg: false, price: 455, unit: "for 2 pieces", desc: "Mutton cooked slowly in a thick, dark onion and mustard-oil masala." },
+    { bn: "মাছের ঝোল",      en: "Macher jhol",       veg: false, price: 210, unit: "for 1 piece", desc: "Fish in a light turmeric and cumin gravy, the everyday Bengali way." },
+    { bn: "ডিমের ডালনা",    en: "Dimer dalna",       veg: false, price: 210, unit: "for 2 eggs", desc: "Eggs and potato in a spiced onion and tomato gravy." },
+    { bn: "চিংড়ি মালাইকারি", en: "Chingri malaikari", veg: false, price: 415, unit: "per bowl", desc: "Prawns in a mild coconut milk gravy." }
   ]},
   { group: "Starters and snacks", items: [
-    { bn: "ডিমের ডেভিল",     en: "Dimer devil",       veg: false, price: null, desc: "A boiled egg in a spiced potato coating, crumbed and fried." },
-    { bn: "ফিশ ফ্রাই",       en: "Fish fry",          veg: false, price: null, desc: "Fish fillet in a crisp, spiced crumb coating." },
-    { bn: "ঘুগনি",           en: "Ghugni",            veg: true,  price: null, desc: "Dried yellow peas cooked in a spiced gravy." }
+    { bn: "ডিমের ডেভিল",     en: "Dimer devil",       veg: false, price: 90, unit: "each", desc: "A boiled egg in a spiced potato coating, crumbed and fried." },
+    { bn: "ফিশ ফ্রাই",       en: "Fish fry",          veg: false, price: 195, unit: "each", desc: "Fish fillet in a crisp, spiced crumb coating." },
+    { bn: "ঘুগনি",           en: "Ghugni",            veg: true,  price: 105, unit: "per bowl", desc: "Dried yellow peas cooked in a spiced gravy." }
   ]},
   { group: "Rice and bread", items: [
-    { bn: "লুচি",           en: "Luchi",             veg: true,  price: null, desc: "Puffed white-flour bread, fried fresh." },
-    { bn: "বাসন্তী পোলাও",  en: "Basanti pulao",     veg: true,  price: null, desc: "Yellow ghee rice, lightly sweet." }
+    { bn: "লুচি",           en: "Luchi",             veg: true,  price: 115, unit: "for 4 pieces", desc: "Puffed white-flour bread, fried fresh." },
+    { bn: "বাসন্তী পোলাও",  en: "Basanti pulao",     veg: true,  price: 155, unit: "per bowl", desc: "Yellow ghee rice, lightly sweet." }
   ]},
   { group: "Sides", items: [
-    { bn: "আলুর দম",        en: "Aloor dom",         veg: true,  price: null, desc: "Baby potatoes in a spiced gravy. Goes with luchi." },
-    { bn: "ছোলার ডাল",      en: "Cholar dal",        veg: true,  price: null, desc: "Bengal gram dal with coconut and a little sweetness." },
-    { bn: "শুক্তো",          en: "Shukto",            veg: true,  price: null, desc: "Mixed vegetables in a milk gravy with a bitter edge." },
-    { bn: "বেগুন ভাজা",     en: "Begun bhaja",       veg: true,  price: null, desc: "Aubergine slices, shallow-fried until crisp." },
-    { bn: "বাঁধাকপির ঘণ্ট",   en: "Bandhakopir ghonto", veg: true, price: null, desc: "Cabbage with peas and potato, cooked dry with whole spices." },
-    { bn: "ফুলকপির রোস্ট",   en: "Fulkopir roast",    veg: true,  price: null, desc: "Cauliflower and potato in a thick, dry masala." },
-    { bn: "নারকেল দিয়ে থোড় ভাজা", en: "Thor bhaja narkol diye", veg: true, price: null, desc: "Banana stem stir-fried with fresh grated coconut." }
+    { bn: "আলুর দম",        en: "Aloor dom",         veg: true,  price: 115, unit: "per bowl", desc: "Baby potatoes in a spiced gravy. Goes with luchi." },
+    { bn: "ছোলার ডাল",      en: "Cholar dal",        veg: true,  price: 115, unit: "per bowl", desc: "Bengal gram dal with coconut and a little sweetness." },
+    { bn: "শুক্তো",          en: "Shukto",            veg: true,  price: 145, unit: "per bowl", desc: "Mixed vegetables in a milk gravy with a bitter edge." },
+    { bn: "বেগুন ভাজা",     en: "Begun bhaja",       veg: true,  price: 80, unit: "for 4 slices", desc: "Aubergine slices, shallow-fried until crisp." },
+    { bn: "বাঁধাকপির ঘণ্ট",   en: "Bandhakopir ghonto", veg: true, price: 115, unit: "per bowl", desc: "Cabbage with peas and potato, cooked dry with whole spices." },
+    { bn: "ফুলকপির রোস্ট",   en: "Fulkopir roast",    veg: true,  price: 145, unit: "per bowl", desc: "Cauliflower and potato in a thick, dry masala." },
+    { bn: "নারকেল দিয়ে থোড় ভাজা", en: "Thor bhaja narkol diye", veg: true, price: 130, unit: "per bowl", desc: "Banana stem stir-fried with fresh grated coconut." }
   ]},
   { group: "Sweets", items: [
-    { bn: "পায়েস",          en: "Payesh",            veg: true,  price: null, desc: "Rice pudding cooked slowly in milk." }
+    { bn: "পায়েস",          en: "Payesh",            veg: true,  price: 115, unit: "per bowl", desc: "Rice pudding cooked slowly in milk." }
   ]}
 ];
 /* ------------------------------------------------------------------ */
@@ -351,7 +351,7 @@ const MENU = [
       name.appendChild(el('span', 'roman', d.en));
       info.appendChild(name);
       info.appendChild(el('p', 'desc', d.desc));
-      info.appendChild(el('p', 'price', d.price ? '₹' + d.price : ''));
+      info.appendChild(el('p', 'price', d.price ? '₹' + d.price + (d.unit ? ' ' + d.unit : '') : ''));
 
       const q = el('div', 'qty');
       const add = el('button', 'add', 'Add');
@@ -372,7 +372,7 @@ const MENU = [
       li.append(mark, info, q);
       ul.appendChild(li);
 
-      const item = { key: key, en: d.en, veg: d.veg, el: li, add: add, stepper: stepper, out: out, minus: minus, plus: plus };
+      const item = { key: key, en: d.en, veg: d.veg, price: d.price || 0, el: li, add: add, stepper: stepper, out: out, minus: minus, plus: plus };
       dishes.push(item);
 
       add.addEventListener('click', function () { set(item, 1); plus.focus(); });
@@ -399,12 +399,18 @@ const MENU = [
   function total() {
     let t = 0; qty.forEach(function (v) { t += v; }); return t;
   }
+  function amount() {
+    let a = 0;
+    dishes.forEach(function (d) { a += (qty.get(d.key) || 0) * d.price; });
+    return a;
+  }
 
   function refreshBar() {
     const t = total();
     bar.hidden = t === 0;
     document.body.classList.toggle('has-order', t > 0);
-    countEl.textContent = t + (t === 1 ? ' item' : ' items');
+    const a = amount();
+    countEl.textContent = t + (t === 1 ? ' item' : ' items') + (a ? ', \u20B9' + a : '');
     statusEl.textContent = '';
   }
 
@@ -414,6 +420,7 @@ const MENU = [
       const n = qty.get(d.key);
       if (n) lines.push('• ' + n + ' × ' + d.en);
     });
+    if (amount()) lines.push('', 'Estimated total: \u20B9' + amount() + ' (before any delivery charge)');
     lines.push('', 'Name:', 'Area and flat/house number:', 'Day and time I’d like it:');
     return lines.join('\n');
   }
