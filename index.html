@@ -201,6 +201,23 @@
   .orderbar .count { font-weight: 600; white-space: nowrap; }
   .orderbar .status { margin: 0.25rem auto 0; max-width: 46rem; font-size: 0.9rem; color: var(--muted); min-height: 1.2em; }
 
+
+  /* Checkout sheet */
+  .checkout { width: calc(100% - 2rem); max-width: 30rem; padding: 1.5rem 1.25rem 1.25rem; border: 0; border-top: 6px solid var(--red); border-radius: 4px; background: var(--white); color: var(--ink); }
+  .checkout::backdrop { background: rgba(33, 30, 29, 0.55); }
+  .checkout h2 { font-size: 1.75rem; }
+  .checkout .hint { margin: 0.25rem 0 0.5rem; color: var(--muted); font-size: 1rem; }
+  .checkout label { display: block; margin-top: 1rem; font-weight: 600; font-size: 1rem; }
+  .checkout input, .checkout textarea, .checkout select {
+    display: block; width: 100%; margin-top: 0.3rem; padding: 0.65rem 0.75rem;
+    border: 1.5px solid var(--ink); border-radius: 4px; background: var(--white); color: var(--ink);
+    font: 400 1.0625rem/1.4 var(--body);
+  }
+  .checkout textarea { resize: vertical; }
+  .sheet-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+  .btn--quiet { background: var(--white); color: var(--red); }
+  .btn--quiet:hover { background: var(--ash); color: var(--red); border-color: var(--red); }
+
   @media (min-width: 40rem) {
     .hero { padding-top: 3.5rem; }
   }
@@ -268,6 +285,31 @@
   </div>
   <p class="status" id="status" role="status" aria-live="polite"></p>
 </div>
+
+<dialog class="checkout" id="checkout" aria-labelledby="checkout-h">
+  <form id="checkout-form">
+    <h2 id="checkout-h">Your details</h2>
+    <p class="hint">We use these to confirm your order on WhatsApp.</p>
+    <label for="f-name">Your name</label>
+    <input id="f-name" name="name" autocomplete="name" required>
+    <label for="f-address">Delivery address</label>
+    <textarea id="f-address" name="address" rows="3" autocomplete="street-address" required placeholder="Flat or house number, tower or street, area"></textarea>
+    <label for="f-day">Day</label>
+    <select id="f-day" name="day" required>
+      <option value="">Choose a day</option>
+      <option>Saturday</option>
+      <option>Sunday</option>
+    </select>
+    <label for="f-time">Preferred time (optional)</label>
+    <input id="f-time" name="time" placeholder="For example 1 pm">
+    <label for="f-notes">Notes (optional)</label>
+    <input id="f-notes" name="notes" placeholder="Spice level, no onion, allergies">
+    <div class="sheet-actions">
+      <button type="button" class="btn btn--quiet" id="checkout-cancel">Back to menu</button>
+      <button type="submit" class="btn" id="checkout-send">Send order on WhatsApp</button>
+    </div>
+  </form>
+</dialog>
 
 <script>
 /* ------------------------------------------------------------------
@@ -414,20 +456,25 @@ const MENU = [
     statusEl.textContent = '';
   }
 
-  function orderText() {
+  function orderText(d) {
     const lines = ['Hello Banglar Heshel, I’d like to order:', ''];
-    dishes.forEach(function (d) {
-      const n = qty.get(d.key);
-      if (n) lines.push('• ' + n + ' × ' + d.en);
+    dishes.forEach(function (x) {
+      const n = qty.get(x.key);
+      if (n) lines.push('• ' + n + ' × ' + x.en + (x.price ? ' (₹' + n * x.price + ')' : ''));
     });
-    if (amount()) lines.push('', 'Estimated total: \u20B9' + amount() + ' (before any delivery charge)');
-    lines.push('', 'Name:', 'Area and flat/house number:', 'Day and time I’d like it:');
+    if (amount()) lines.push('', 'Estimated total: ₹' + amount() + ' (before any delivery charge)');
+    lines.push('');
+    if (d) {
+      lines.push('Name: ' + d.name, 'Address: ' + d.address, 'Day: ' + d.day);
+      if (d.time) lines.push('Time: ' + d.time);
+      if (d.notes) lines.push('Notes: ' + d.notes);
+    } else {
+      lines.push('Name:', 'Address:', 'Day and time I’d like it:');
+    }
     return lines.join('\n');
   }
 
-  sendBtn.textContent = hasWhatsApp ? 'Send order on WhatsApp' : 'Copy my order';
-  sendBtn.addEventListener('click', function () {
-    const text = orderText();
+  function deliver(text) {
     if (hasWhatsApp) {
       const num = CONFIG.whatsapp.replace(/\D/g, '');
       window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
@@ -439,6 +486,41 @@ const MENU = [
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
     } else { done(false); }
+  }
+
+  const sheet = document.getElementById('checkout');
+  const form = document.getElementById('checkout-form');
+  const KEY = 'banglar-heshel-details';
+
+  function savedDetails() {
+    try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; }
+  }
+  function saveDetails(d) {
+    try { localStorage.setItem(KEY, JSON.stringify({ name: d.name, address: d.address })); } catch (e) {}
+  }
+
+  sendBtn.textContent = hasWhatsApp ? 'Send order on WhatsApp' : 'Copy my order';
+  sendBtn.addEventListener('click', function () {
+    if (!sheet || typeof sheet.showModal !== 'function') { deliver(orderText()); return; }
+    const saved = savedDetails();
+    if (saved.name && !form.elements.name.value) form.elements.name.value = saved.name;
+    if (saved.address && !form.elements.address.value) form.elements.address.value = saved.address;
+    sheet.showModal();
+    form.elements.name.focus();
+  });
+  document.getElementById('checkout-cancel').addEventListener('click', function () { sheet.close(); });
+  document.getElementById('checkout-send').textContent = hasWhatsApp ? 'Send order on WhatsApp' : 'Copy my order';
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    const e2 = form.elements;
+    const d = {
+      name: e2.name.value.trim(), address: e2.address.value.trim(), day: e2.day.value,
+      time: e2.time.value.trim(), notes: e2.notes.value.trim()
+    };
+    if (!d.name || !d.address || !d.day) { form.reportValidity(); return; }
+    saveDetails(d);
+    sheet.close();
+    deliver(orderText(d));
   });
 
   // Veg / non-veg filter
