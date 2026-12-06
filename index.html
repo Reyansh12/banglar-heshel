@@ -207,6 +207,32 @@
   .btn--quiet { background: var(--white); color: var(--red); }
   .btn--quiet:hover { background: var(--ash); color: var(--red); border-color: var(--red); }
 
+  .checkout .field { margin: 1rem 0 0; padding: 0; border: 0; min-width: 0; }
+  .checkout legend { padding: 0; font-weight: 600; font-size: 1rem; }
+  .cal { margin-top: 0.4rem; border: 1.5px solid var(--ink); border-radius: 4px; padding: 0.5rem; }
+  .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .cal-title { margin: 0; font-weight: 600; font-size: 1.0625rem; }
+  .cal-nav { width: 2.75rem; height: 2.75rem; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--white); color: var(--ink); font-size: 1.5rem; line-height: 1; cursor: pointer; }
+  .cal-nav:disabled { opacity: 0.3; cursor: default; }
+  .cal-week, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.25rem; }
+  .cal-week { margin-top: 0.5rem; text-align: center; font-size: 0.8125rem; color: var(--muted); }
+  .cal-week .wk { color: var(--ink); font-weight: 600; }
+  .cal-grid { margin-top: 0.25rem; }
+  .cal-day { height: 2.75rem; padding: 0; border: 1.5px solid transparent; border-radius: 4px; background: transparent; color: var(--muted); font: 400 1rem/1 var(--body); }
+  .cal-day:disabled { opacity: 0.35; text-decoration: line-through; text-decoration-thickness: 1px; }
+  .cal-day:not(:disabled) { border-color: var(--ink); background: var(--white); color: var(--ink); font-weight: 600; cursor: pointer; }
+  .cal-day:not(:disabled):hover { background: var(--ash); }
+  .cal-day[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: var(--white); }
+  .cal-note { margin: 0.5rem 0 0; font-size: 0.9375rem; color: var(--muted); }
+  .cal-picked { margin: 0.25rem 0 0; font-weight: 600; min-height: 1.4em; }
+  .checkout .err { margin: 0.25rem 0 0; color: var(--red); font-weight: 600; font-size: 0.9375rem; }
+  .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-top: 0.4rem; }
+  .slot { position: relative; margin: 0 !important; }
+  .checkout .slot input { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; opacity: 0; }
+  .slot span { display: block; padding: 0.7rem 0.25rem; text-align: center; font-size: 0.9375rem; white-space: nowrap; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--white); font-weight: 600; cursor: pointer; }
+  .slot input:checked + span { background: var(--ink); color: var(--white); }
+  .slot input:focus-visible + span, .cal-day:focus-visible, .cal-nav:focus-visible { outline: 3px solid var(--mustard); outline-offset: 2px; }
+
   @media (min-width: 40rem) {
     .hero { padding-top: 3.5rem; }
     .hero .logo { width: 18rem; }
@@ -278,19 +304,34 @@
 <dialog class="checkout" id="checkout" aria-labelledby="checkout-h">
   <form id="checkout-form">
     <h2 id="checkout-h">Your details</h2>
-    <p class="hint">We use these to confirm your order on WhatsApp.</p>
+    <p class="hint">We use these to confirm your order on WhatsApp. Slots run from 12 to 6 pm.</p>
     <label for="f-name">Your name</label>
     <input id="f-name" name="name" autocomplete="name" required>
     <label for="f-address">Delivery address</label>
     <textarea id="f-address" name="address" rows="3" autocomplete="street-address" required placeholder="Flat or house number, tower or street, area"></textarea>
-    <label for="f-day">Day</label>
-    <select id="f-day" name="day" required>
-      <option value="">Choose a day</option>
-      <option>Saturday</option>
-      <option>Sunday</option>
-    </select>
-    <label for="f-time">Preferred time (optional)</label>
-    <input id="f-time" name="time" placeholder="For example 1 pm">
+    <fieldset class="field">
+      <legend>Date</legend>
+      <div class="cal" id="cal">
+        <div class="cal-head">
+          <button type="button" class="cal-nav" id="cal-prev" aria-label="Previous month">&#8249;</button>
+          <p class="cal-title" id="cal-title" aria-live="polite"></p>
+          <button type="button" class="cal-nav" id="cal-next" aria-label="Next month">&#8250;</button>
+        </div>
+        <div class="cal-week" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span class="wk">Sat</span><span class="wk">Sun</span></div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+      <p class="cal-note">We cook on Saturdays and Sundays only. Pick one of those days.</p>
+      <p class="cal-picked" id="cal-picked" aria-live="polite"></p>
+      <p class="err" id="date-err" role="alert" hidden>Pick a Saturday or Sunday to continue.</p>
+    </fieldset>
+    <fieldset class="field">
+      <legend>Time slot</legend>
+      <div class="slots">
+        <label class="slot"><input type="radio" name="slot" value="12 to 2 pm" required><span>12 to 2 pm</span></label>
+        <label class="slot"><input type="radio" name="slot" value="2 to 4 pm"><span>2 to 4 pm</span></label>
+        <label class="slot"><input type="radio" name="slot" value="4 to 6 pm"><span>4 to 6 pm</span></label>
+      </div>
+    </fieldset>
     <label for="f-notes">Notes (optional)</label>
     <input id="f-notes" name="notes" placeholder="Spice level, no onion, allergies">
     <div class="sheet-actions">
@@ -454,11 +495,10 @@ const MENU = [
     if (amount()) lines.push('', 'Estimated total: ₹' + amount() + ' (before any delivery charge)');
     lines.push('');
     if (d) {
-      lines.push('Name: ' + d.name, 'Address: ' + d.address, 'Day: ' + d.day);
-      if (d.time) lines.push('Time: ' + d.time);
+      lines.push('Name: ' + d.name, 'Address: ' + d.address, 'Date: ' + d.date, 'Time slot: ' + d.slot);
       if (d.notes) lines.push('Notes: ' + d.notes);
     } else {
-      lines.push('Name:', 'Address:', 'Day and time I’d like it:');
+      lines.push('Name:', 'Address:', 'Date and time slot:');
     }
     return lines.join('\n');
   }
@@ -499,14 +539,75 @@ const MENU = [
   });
   document.getElementById('checkout-cancel').addEventListener('click', function () { sheet.close(); });
   document.getElementById('checkout-send').textContent = hasWhatsApp ? 'Send order on WhatsApp' : 'Copy my order';
+
+  // Weekend calendar: only Saturdays and Sundays can be picked
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const calGrid = document.getElementById('cal-grid');
+  const calTitle = document.getElementById('cal-title');
+  const calPrev = document.getElementById('cal-prev');
+  const calNext = document.getElementById('cal-next');
+  const calPicked = document.getElementById('cal-picked');
+  const dateErr = document.getElementById('date-err');
+  const startOfDay = function (dt) { return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()); };
+  const earliest = startOfDay(new Date()); earliest.setDate(earliest.getDate() + 1);
+  const latest = startOfDay(new Date()); latest.setDate(latest.getDate() + 60);
+  let view = new Date(earliest.getFullYear(), earliest.getMonth(), 1);
+  let picked = null;
+  const monthIndex = function (dt) { return dt.getFullYear() * 12 + dt.getMonth(); };
+  const longDate = function (dt) { return DAYS[dt.getDay()] + ', ' + dt.getDate() + ' ' + MONTHS[dt.getMonth()] + ' ' + dt.getFullYear(); };
+
+  function renderCal() {
+    calTitle.textContent = MONTHS[view.getMonth()] + ' ' + view.getFullYear();
+    calPrev.disabled = monthIndex(view) <= monthIndex(earliest);
+    calNext.disabled = monthIndex(view) >= monthIndex(latest);
+    calGrid.textContent = '';
+    const lead = (view.getDay() + 6) % 7;
+    for (let i = 0; i < lead; i++) calGrid.appendChild(document.createElement('span'));
+    const count = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+    for (let n = 1; n <= count; n++) {
+      const dt = new Date(view.getFullYear(), view.getMonth(), n);
+      const weekend = dt.getDay() === 0 || dt.getDay() === 6;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cal-day';
+      b.textContent = n;
+      b.setAttribute('aria-label', longDate(dt));
+      b.disabled = !(weekend && dt >= earliest && dt <= latest);
+      const on = picked && picked.getTime() === dt.getTime();
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        picked = dt;
+        dateErr.hidden = true;
+        calPicked.textContent = longDate(dt);
+        renderCal();
+        const again = calGrid.querySelector('[aria-pressed="true"]');
+        if (again) again.focus();
+      });
+      calGrid.appendChild(b);
+    }
+  }
+  calPrev.addEventListener('click', function () { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); renderCal(); });
+  calNext.addEventListener('click', function () { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); renderCal(); });
+  renderCal();
+
+  document.getElementById('checkout-send').addEventListener('click', function () {
+    if (!picked) dateErr.hidden = false;
+  });
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     const e2 = form.elements;
     const d = {
-      name: e2.name.value.trim(), address: e2.address.value.trim(), day: e2.day.value,
-      time: e2.time.value.trim(), notes: e2.notes.value.trim()
+      name: e2.name.value.trim(), address: e2.address.value.trim(),
+      date: picked ? longDate(picked) : '', slot: e2.slot.value, notes: e2.notes.value.trim()
     };
-    if (!d.name || !d.address || !d.day) { form.reportValidity(); return; }
+    if (!picked) {
+      dateErr.hidden = false;
+      const first = calGrid.querySelector('.cal-day:not(:disabled)');
+      if (first) first.focus();
+      return;
+    }
+    if (!d.name || !d.address || !d.slot) { form.reportValidity(); return; }
     saveDetails(d);
     sheet.close();
     deliver(orderText(d));
