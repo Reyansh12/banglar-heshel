@@ -1,2 +1,2 @@
-# banglar-heshel
-for building a website for authentic bengali cuisine
+# chhutir-heshel
+Website for Chhutir Heshel, a weekend Bengali home kitchen in Gurugram.
